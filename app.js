@@ -497,7 +497,7 @@ function renderListings(resetPages = false) {
     .map((job) => ({ job, reasons: filterReasons(job, filters) }))
     .filter((item) => item.reasons.length)
     .sort((a, b) => b.job.score - a.job.score) : [];
-  document.querySelector("#results-title").textContent = selectedCompany ? `Matches at ${selectedCompany.name}` : "Job matches";
+  resultsSection.setAttribute("aria-label", selectedCompany ? `Matches at ${selectedCompany.name}` : "Job results");
   const summary = document.querySelector("#results-summary");
   summary.textContent = selectedCompany ? `${companyJobs.length} tracked open role${companyJobs.length === 1 ? "" : "s"}` : "";
   summary.hidden = !selectedCompany;
