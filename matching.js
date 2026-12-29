@@ -1,6 +1,6 @@
 import { SKILL_TERMS } from "./resume-parser.js";
 
-const WEIGHTS = { skills: 45, title: 25, experience: 20, location: 10 };
+const WEIGHTS = { skills: 65, title: 35 };
 const STOP_WORDS = new Set(["and", "or", "the", "a", "an", "of", "to", "for", "in", "with", "at", "on", "by", "senior", "junior", "staff", "principal", "lead", "i", "ii", "iii"]);
 
 export function safeJobDescription(value) {
@@ -62,18 +62,6 @@ function requiredYears(text) {
   return explicit ? Number(explicit[1]) : null;
 }
 
-function locationScore(candidateLocation, jobLocation) {
-  const candidate = candidateLocation.trim().toLowerCase();
-  const job = jobLocation.trim().toLowerCase();
-  if (!job || job === "not stated") return null;
-  if (!candidate) return /\bindia\b|\b(remote|anywhere|worldwide|global)\b/.test(job) ? 1 : null;
-  if (hasPhrase(job, candidate)) return 1;
-  const candidateIsIndia = /\bindia\b/.test(candidate) || /\b(bengaluru|bangalore|mumbai|delhi|hyderabad|pune|chennai|kolkata|noida|gurugram|gurgaon)\b/.test(candidate);
-  if (candidateIsIndia && /\bindia\b/.test(job)) return 1;
-  if (/\b(remote|anywhere|worldwide|global)\b/.test(job)) return 1;
-  return 0;
-}
-
 function titleScore(profileTitles, jobTitle) {
   if (!profileTitles.length || !jobTitle.trim()) return null;
   const jobTitleTerms = canonicalTitleTerms(jobTitle);
@@ -102,15 +90,12 @@ export function scoreJob(job, profile) {
   const missingSkills = jobSkills.filter((skill) => !resumeHasSkill(profileSkills, skill));
   const userYears = profile.experience === "" || profile.experience == null ? null : Number(profile.experience);
   const neededYears = requiredYears(description);
-  const locScore = locationScore(profile.location ?? "India", job.location ?? "");
   const workMode = inferWorkMode(job, description);
 
   const components = [];
   if (profileSkills.length && jobSkills.length) components.push({ name: "skills", score: matchedSkills.length / jobSkills.length, weight: WEIGHTS.skills });
   const title = titleScore(String(profile.titles ?? "").split(",").map((item) => item.trim()).filter(Boolean), String(job.title ?? ""));
   if (title !== null) components.push({ name: "title", score: title, weight: WEIGHTS.title });
-  if (userYears !== null && neededYears !== null) components.push({ name: "experience", score: Math.min(1, userYears / Math.max(neededYears, 1)), weight: WEIGHTS.experience });
-  if (locScore !== null) components.push({ name: "location", score: locScore, weight: WEIGHTS.location });
 
   const totalWeight = components.reduce((sum, item) => sum + item.weight, 0);
   const score = totalWeight ? Math.round(100 * components.reduce((sum, item) => sum + item.score * item.weight, 0) / totalWeight) : 0;
