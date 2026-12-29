@@ -1,0 +1,9 @@
+{
+  "name": "resume-job-matcher",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch:jobs": "node scripts/fetch_jobs.mjs",
+    "probe:boards": "node scripts/probe_boards.mjs"
+  }
+}

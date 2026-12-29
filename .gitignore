@@ -1,0 +1,6 @@
+# Resume documents are private input and must not be committed.
+*.pdf
+*.docx
+
+# Generated Pages upload directory.
+/site-dist/
