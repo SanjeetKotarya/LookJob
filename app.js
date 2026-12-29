@@ -213,12 +213,16 @@ function validApplyUrl(value) {
 
 function makeSkillSummary(match) {
   const summary = element("div", "skill-summary");
+  if (!match.jobSkills.length) {
+    summary.append(element("p", "skill-line", "The job description does not state specific skills."));
+    return summary;
+  }
   const matched = element("p", "skill-line");
-  matched.append(element("strong", "skill-label skill-label-match", "Matched"));
-  matched.append(document.createTextNode(match.matchedSkills.length ? match.matchedSkills.join(", ") : "Not stated"));
+  matched.append(element("strong", "skill-label skill-label-match", "In your resume"));
+  matched.append(document.createTextNode(match.matchedSkills.length ? match.matchedSkills.join(", ") : "None of the listed skills"));
   const missing = element("p", "skill-line");
-  missing.append(element("strong", "skill-label skill-label-missing", "Missing"));
-  missing.append(document.createTextNode(match.missingSkills.length ? match.missingSkills.join(", ") : "None identified"));
+  missing.append(element("strong", "skill-label skill-label-missing", "Not in your resume"));
+  missing.append(document.createTextNode(match.missingSkills.length ? match.missingSkills.join(", ") : "You have all listed skills"));
   summary.append(matched, missing);
   return summary;
 }

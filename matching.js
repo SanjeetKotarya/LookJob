@@ -39,7 +39,12 @@ function terms(value) {
 }
 
 function findJobSkills(text) {
-  return SKILL_TERMS.filter((skill) => hasPhrase(text, skill));
+  const found = SKILL_TERMS.filter((skill) => hasPhrase(text, skill));
+  return found.filter((skill) => !found.some((other) => other !== skill && other.toLowerCase().startsWith(`${skill.toLowerCase()}.`)));
+}
+
+function resumeHasSkill(profileSkills, jobSkill) {
+  return profileSkills.some((profileSkill) => hasPhrase(profileSkill, jobSkill) || hasPhrase(jobSkill, profileSkill));
 }
 
 function requiredYears(text) {
@@ -83,16 +88,15 @@ export function scoreJob(job, profile) {
   const searchableText = `${job.title ?? ""} ${description}`;
   const profileSkills = String(profile.skills ?? "").split(",").map((skill) => skill.trim()).filter(Boolean);
   const jobSkills = findJobSkills(searchableText);
-  const matchedSkills = profileSkills.filter((skill) => hasPhrase(searchableText, skill));
-  const missingSkills = profileSkills.filter((skill) => !hasPhrase(searchableText, skill));
+  const matchedSkills = jobSkills.filter((skill) => resumeHasSkill(profileSkills, skill));
+  const missingSkills = jobSkills.filter((skill) => !resumeHasSkill(profileSkills, skill));
   const userYears = profile.experience === "" || profile.experience == null ? null : Number(profile.experience);
   const neededYears = requiredYears(description);
   const locScore = locationScore(profile.location ?? "India", job.location ?? "");
-  const jobHasSkillEvidence = jobSkills.length > 0 || matchedSkills.length > 0;
   const workMode = inferWorkMode(job, description);
 
   const components = [];
-  if (profileSkills.length && jobHasSkillEvidence) components.push({ name: "skills", score: matchedSkills.length / profileSkills.length, weight: WEIGHTS.skills });
+  if (profileSkills.length && jobSkills.length) components.push({ name: "skills", score: matchedSkills.length / jobSkills.length, weight: WEIGHTS.skills });
   const title = titleScore(String(profile.titles ?? "").split(",").map((item) => item.trim()).filter(Boolean), String(job.title ?? ""));
   if (title !== null) components.push({ name: "title", score: title, weight: WEIGHTS.title });
   if (userYears !== null && neededYears !== null) components.push({ name: "experience", score: Math.min(1, userYears / Math.max(neededYears, 1)), weight: WEIGHTS.experience });
