@@ -76,11 +76,11 @@ footer { margin-top: 29px; color: #9aa59e; text-align: center; font-size: 9px; l
 
 /* The resume controls and job results scroll independently on larger screens. */
 body { min-width: 320px; height: 100dvh; overflow: hidden; }
-.shell { width: 100%; max-width: none; height: 100dvh; margin: 0; padding: 0 30px; display: flex; flex-direction: column; overflow: hidden; }
-.topbar { flex: 0 0 67px; height: 67px; }
+.shell { width: 100%; max-width: none; height: 100dvh; margin: 0; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { flex: 0 0 67px; height: 67px; padding: 0 40px; }
 .workspace-layout { display: grid; grid-template-columns: minmax(300px, 352px) minmax(0, 1fr); gap: 30px; flex: 1; min-height: 0; }
-.workspace-sidebar { min-height: 0; padding: 0 17px 28px 2px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-right: 1px solid #e7ebe7; }
-.workspace-main { min-width: 0; min-height: 0; padding: 31px 3px 30px 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+.workspace-sidebar { min-height: 0; padding: 0 17px 28px 40px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border-right: 1px solid #e7ebe7; }
+.workspace-main { min-width: 0; min-height: 0; padding: 31px 40px 30px 37px; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 .sidebar-intro { max-width: none; padding: 25px 2px 20px; }
 .sidebar-intro .eyebrow { margin-bottom: 9px; font-size: 9px; }
 .sidebar-intro h1 { font-size: clamp(37px, 4vw, 48px); line-height: .98; }
@@ -131,11 +131,11 @@ body { min-width: 320px; height: 100dvh; overflow: hidden; }
 
 @media (max-width: 760px) {
   body { height: auto; min-height: 100dvh; overflow: auto; }
-  .shell { height: auto; min-height: 100dvh; padding: 0 19px 24px; overflow: visible; }
-  .topbar { position: sticky; z-index: 5; top: 0; flex-basis: 62px; height: 62px; background: var(--wash); }
+  .shell { height: auto; min-height: 100dvh; padding: 0 0 24px; overflow: visible; }
+  .topbar { position: sticky; z-index: 5; top: 0; flex-basis: 62px; height: 62px; padding: 0 19px; background: var(--wash); }
   .workspace-layout { display: flex; flex: none; min-height: 0; flex-direction: column; gap: 0; overflow: visible; }
-  .workspace-sidebar { padding: 0 0 22px; overflow: visible; border-right: 0; border-bottom: 1px solid #e7ebe7; }
-  .workspace-main { padding: 25px 0 0; overflow: visible; }
+  .workspace-sidebar { padding: 0 19px 22px; overflow: visible; border-right: 0; border-bottom: 1px solid #e7ebe7; }
+  .workspace-main { padding: 25px 19px 0; overflow: visible; }
   .sidebar-intro { padding: 28px 0 19px; }
   .sidebar-intro h1 { font-size: clamp(40px, 11vw, 54px); }
   .workspace-sidebar .field-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -147,7 +147,8 @@ body { min-width: 320px; height: 100dvh; overflow: hidden; }
 }
 
 @media (max-width: 480px) {
-  .shell { padding-right: 15px; padding-left: 15px; }
+  .topbar { padding-right: 15px; padding-left: 15px; }
+  .workspace-sidebar, .workspace-main { padding-right: 15px; padding-left: 15px; }
   .step-label { font-size: 8px; letter-spacing: .09em; }
   .workspace-sidebar .field-grid { grid-template-columns: 1fr; gap: 0; }
   .workspace-main .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
