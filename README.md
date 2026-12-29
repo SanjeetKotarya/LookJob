@@ -1,48 +1,23 @@
-# LookJob
+﻿# LookJob
 
-LookJob reads a PDF or DOCX resume in the browser, lets you review the extracted profile, and ranks current India or unrestricted remote roles from public Greenhouse, Lever, and Ashby job boards. Applications open on the employer's site.
+LookJob helps job seekers find open roles that fit their experience. Add a resume, review the details used for matching, and browse a ranked shortlist of roles from public company job boards. Applications always continue on the employer's website.
 
-There is no application backend, login, database, paid API, or resume upload. The uploaded file is parsed locally and is not saved. PDF.js and Mammoth load from public CDNs; only the library files are requested from those CDNs, not the resume.
+## Features
 
-## Run locally
+- **Resume-based matching:** Reads PDF and DOCX resumes in the browser and extracts skills, target roles, experience, education, and location. Users can review and edit their target roles and location before updating matches.
+- **Private by design:** Resume files are parsed on the user's device. They are not uploaded, saved, or included in the published site. LookJob has no account, backend, or database.
+- **Clear match scores:** Scores roles from 0 to 100 using skills (45%), title (25%), experience (20%), and location (10%). When a signal is not stated, it is skipped and the remaining weights are rescaled.
+- **Useful match details:** Job cards show match scores and available skill signals. Role details include the source description, matched or missing skills, and stated experience requirements.
+- **Job search and filters:** Search tracked companies and filter by role, location, work mode, experience level, job type, and posted or updated date. Results use pagination to keep the list manageable.
+- **Source job details:** Open roles come from public Greenhouse, Lever, and Ashby job board APIs. Job descriptions are displayed with sanitized formatting, and apply buttons open the original employer listing.
+- **Daily job refresh:** GitHub Actions refreshes the static job snapshot daily. The site shows the snapshot update time and reports source failures while keeping listings from sources that responded.
+- **Responsive workspace:** Resume and profile controls stay in a sidebar beside the job results on larger screens. The layout stacks on smaller screens.
 
-Use Python's built in static server from the project folder:
+## How it works
 
-```powershell
-python -m http.server 4173
-```
+1. Choose a PDF or DOCX resume. Text extraction happens locally in the browser.
+2. Review the target roles and location, and make any corrections.
+3. Update the matches to see ranked openings and refine them with the filters.
+4. Open a role's details and apply on the employer's website.
 
-Then open <http://localhost:4173>. Keep the terminal open while using the site and press `Ctrl+C` to stop the server. An internet connection is needed for the browser parsing libraries and web fonts.
-
-## Job data
-
-`companies.json` contains the tracked company names, hiring system, and public board ID. The list currently has 88 entries. Check the boards with live public API requests:
-
-```powershell
-node scripts/probe_boards.mjs
-```
-
-The probe reports companies with currently open India or unrestricted remote postings and any failed boards. The count can change as employers update their listings.
-
-Refresh the static job snapshot by running:
-
-```powershell
-node scripts/fetch_jobs.mjs
-```
-
-This writes `data/jobs.json`. It includes the update time, open India or unrestricted remote roles, source failures, and job type only when the board provides that information. A failed board is reported while successful sources remain in the snapshot.
-
-## Publish on GitHub Pages
-
-1. Create a public GitHub repository and push the project to its `main` branch. Keep resume files out of the repository. `.gitignore` excludes PDF and DOCX files.
-2. In the repository, open **Settings → Pages** and choose **GitHub Actions** as the publishing source.
-3. Open **Actions → Refresh jobs and deploy site**, then run the workflow once. Later pushes to `main` deploy automatically. A scheduled run refreshes and deploys the site every day at 05:23 UTC; **Run workflow** can also start a refresh manually.
-4. Find the published URL in the successful workflow run or under **Settings → Pages**.
-
-The workflow fetches job data, prepares an allowlisted set of public site files in `site-dist/`, and deploys that directory. It does not upload the workspace or repository root as the Pages artifact. The generated job snapshot is published at the site's `data/jobs.json` path and is not committed by the scheduled run.
-
-If the repository uses a default branch other than `main`, update the `push.branches` entry in `.github/workflows/pages.yml` to that branch. Scheduled and manual runs use the repository's default branch.
-
-## Matching and filters
-
-Matching runs in a browser Web Worker so the interface remains available while roles are scored. The score weights skills (45%), title (25%), stated experience requirements (20%), and location (10%). Signals without enough stated information are skipped and the remaining weights are rescaled. The workspace keeps resume upload and profile editing in a left pane and results in a separately scrolling right pane on desktop; the panes stack on small screens. The results page includes company suggestions, location and role search, work mode, experience level, job type and date filters, plus pagination. Job descriptions preserve safe headings, paragraphs, lists, and emphasis, and apply links point to the source board.
+Job listings are collected from tracked company boards and published as a static snapshot with the site. Availability and listing details depend on the information each employer's job board provides. LookJob does not scrape LinkedIn or Naukri and does not submit applications.
