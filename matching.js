@@ -38,6 +38,11 @@ function terms(value) {
   return new Set(String(value ?? "").toLowerCase().match(/[\p{L}\p{N}+#.]+/gu)?.filter((word) => word.length > 1 && !STOP_WORDS.has(word)) ?? []);
 }
 
+function canonicalTitleTerms(value) {
+  const equivalents = { analytics: "analyst", design: "designer", engineering: "engineer" };
+  return String(value ?? "").toLowerCase().match(/[\p{L}\p{N}+#]+/gu)?.map((word) => equivalents[word] ?? word) ?? [];
+}
+
 function findJobSkills(text) {
   const found = SKILL_TERMS.filter((skill) => hasPhrase(text, skill));
   return found.filter((skill) => !found.some((other) => other !== skill && other.toLowerCase().startsWith(`${skill.toLowerCase()}.`)));
@@ -71,14 +76,19 @@ function locationScore(candidateLocation, jobLocation) {
 
 function titleScore(profileTitles, jobTitle) {
   if (!profileTitles.length || !jobTitle.trim()) return null;
-  const jobTerms = terms(jobTitle);
+  const jobTitleTerms = canonicalTitleTerms(jobTitle);
+  const jobTerms = new Set(jobTitleTerms.filter((word) => !STOP_WORDS.has(word)));
   if (!jobTerms.size) return null;
   let best = 0;
   for (const title of profileTitles) {
-    const titleTerms = terms(title);
+    const canonicalTerms = canonicalTitleTerms(title);
+    const titleTerms = new Set(canonicalTerms.filter((word) => word.length > 1 && !STOP_WORDS.has(word)));
     if (!titleTerms.size) continue;
+    const exactPhrase = canonicalTerms.length <= jobTitleTerms.length
+      && jobTitleTerms.some((_, index) => canonicalTerms.every((term, offset) => term === jobTitleTerms[index + offset]));
+    if (exactPhrase) return 1;
     const overlap = [...titleTerms].filter((term) => jobTerms.has(term)).length;
-    best = Math.max(best, overlap / titleTerms.size);
+    best = Math.max(best, overlap / titleTerms.size * 0.5);
   }
   return best;
 }

@@ -37,7 +37,7 @@ const NEAR_PAGE_SIZE = 6;
 
 function getScoreWorker() {
   if (scoreWorker) return scoreWorker;
-  scoreWorker = new Worker(new URL("./matching-worker.js?v=skill-coverage-2", import.meta.url), { type: "module" });
+  scoreWorker = new Worker(new URL("./matching-worker.js?v=title-fit-3", import.meta.url), { type: "module" });
   scoreWorker.addEventListener("message", (event) => {
     const request = workerRequests.get(event.data.requestId);
     if (!request) return;
