@@ -74,7 +74,37 @@ function extractSkillsFromSection(lines) {
   return unique(found);
 }
 
-function extractTitles(lines, text) {
+function inferTitlesFromSkills(skills) {
+  const normalized = skills.map((skill) => skill.toLowerCase());
+  const hasAny = (terms) => terms.some((term) => normalized.includes(term.toLowerCase()));
+  const inferred = [];
+
+  if (hasAny(["AI engineering", "generative AI", "LLM", "RAG", "FAISS", "Google ADK", "Gemini API", "MCP", "LLM evaluation"])) {
+    inferred.push("AI Engineer");
+  }
+  if (hasAny(["machine learning", "deep learning", "NLP", "OpenCV", "PyTorch", "TensorFlow", "scikit-learn", "computer vision"])) {
+    inferred.push("Machine Learning Engineer");
+  }
+
+  const analyticsSignals = ["data analysis", "data analytics", "Power BI", "Tableau", "Excel", "pandas", "NumPy", "DuckDB", "SQL", "A/B testing", "Funnel analysis", "Cohort analysis", "statsmodels"];
+  const analyticsCount = analyticsSignals.filter((term) => hasAny([term])).length;
+  if (analyticsCount >= 2 || hasAny(["data analytics", "data analysis", "Power BI", "Tableau"])) {
+    inferred.push("Data Analyst");
+  }
+
+  const designSignals = ["UI design", "UX design", "UI/UX design", "Product design", "Product designer", "Figma", "FigJam", "User research", "User flows", "Wireframing", "Prototyping", "Design systems", "Visual identity", "Motion graphics"];
+  const designCount = designSignals.filter((term) => hasAny([term])).length;
+  if (hasAny(["UI design", "UX design", "UI/UX design", "User research"]) && designCount >= 2) {
+    inferred.push("UI/UX Designer");
+  }
+  if (hasAny(["Product design", "Product designer"]) || designCount >= 3) {
+    inferred.push("Product Designer");
+  }
+
+  return unique(inferred);
+}
+
+function extractTitles(lines, text, skills) {
   const targetRolePattern = /\b(?:seeking|looking for|targeting|interested in)\s+([^.!?]{2,180}?)\s+(?:roles?|positions?|opportunities)\b/ig;
   const flattenedText = text.replace(/\s+/g, " ");
   const explicitTargets = [];
@@ -88,6 +118,9 @@ function extractTitles(lines, text) {
   if (explicitTargets.length) {
     return unique(explicitTargets.filter((title) => title.length >= 2 && title.length <= 60)).slice(0, 16);
   }
+
+  const inferredTitles = inferTitlesFromSkills(skills);
+  if (inferredTitles.length) return inferredTitles;
 
   const matches = [];
   for (const line of lines) {
@@ -136,7 +169,7 @@ export function extractResumeDetails(text) {
   const skills = unique([...extractSkillsFromSection(lines), ...extractKnownSkills(normalized)]);
   return {
     skills,
-    titles: extractTitles(lines, normalized),
+    titles: extractTitles(lines, normalized, skills),
     experience: extractExperience(normalized),
     education: extractEducation(lines),
     location: extractLocation(lines),
