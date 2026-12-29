@@ -1,4 +1,4 @@
-import { sortMatches } from "./matching.js";
+import { sortMatches } from "./matching.js?v=skill-coverage-2";
 
 let jobsPromise;
 let jobData;
