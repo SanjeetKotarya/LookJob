@@ -75,6 +75,20 @@ function extractSkillsFromSection(lines) {
 }
 
 function extractTitles(lines, text) {
+  const targetRolePattern = /\b(?:seeking|looking for|targeting|interested in)\s+([^.!?]{2,180}?)\s+(?:roles?|positions?|opportunities)\b/ig;
+  const flattenedText = text.replace(/\s+/g, " ");
+  const explicitTargets = [];
+  for (const match of flattenedText.matchAll(targetRolePattern)) {
+    const roles = match[1].split(/,|\s+and\s+/i)
+      .map((role) => role.trim().replace(/^(?:a|an|the)\s+/i, ""))
+      .filter(Boolean)
+      .map((role) => role[0].toUpperCase() + role.slice(1));
+    explicitTargets.push(...roles);
+  }
+  if (explicitTargets.length) {
+    return unique(explicitTargets.filter((title) => title.length >= 2 && title.length <= 60)).slice(0, 16);
+  }
+
   const matches = [];
   for (const line of lines) {
     if (line.length > 160 || !TITLE_HINTS.test(line)) continue;
@@ -87,11 +101,6 @@ function extractTitles(lines, text) {
   const titlePattern = /\b(?:(?:software|data|ai|product|ux|ui\/?ux|machine learning|platform|frontend|back-end|backend|full-stack)\s+)?(?:engineer|developer|designer|analyst|manager|director|architect|scientist|researcher|consultant|specialist|administrator|recruiter|writer|editor|marketer|accountant|sales|programmer|technician|coordinator|executive|officer)\b/ig;
   for (const match of text.matchAll(titlePattern)) matches.push(match[0].trim());
 
-  const targetRolePattern = /\b(?:seeking|looking for|targeting|interested in)\s+([^.!?\n]{2,180}?)\s+(?:roles?|positions?|opportunities)\b/ig;
-  for (const match of text.matchAll(targetRolePattern)) {
-    const targetRoles = match[1].split(/,|\s+and\s+/i).map((role) => role.trim().replace(/^(?:a|an|the)\s+/i, "")).filter(Boolean);
-    matches.push(...targetRoles);
-  }
   return unique(matches.filter((title) => title.length >= 2 && title.length <= 60)).slice(0, 16);
 }
 
